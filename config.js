@@ -2,7 +2,8 @@
 window.APP_CONFIG = {
   // Paste your Apps Script web app URL here (it ends with /exec).
   // Leave it empty to use the copy of the data in data.json.
-  DATA_URL: "https://script.google.com/macros/s/AKfycbww0nVW8vBRNr3Ae2Tyl2Bf_GBtfskS6cpUTpkgkqWr-mhrxPtiPrwr6yPOQsYX9mZo3A/exec",
+  DATA_URL: "https://script.google.com/macros/s/AKfycbxC3zRthwVivRR0ZO_OtX7UsFdo39PttBf99nmVRqKI1WmWXZOUU5nv-dKxuxUdak3M6A/exec",
+  
 
   // Used when DATA_URL is empty or can't be reached.
   FALLBACK_URL: "data.json",
