@@ -69,10 +69,6 @@ The app now shows **ข้อมูล ณ …** (data as of …) in the top bar
 
 The cart has a **🧾 ปิดการขาย · พิมพ์ใบเสร็จ** button. It shows a preview of the receipt and prints it on a 58mm Bluetooth thermal printer (e.g. MP58-09). Printing works from an **Android phone or tablet using Chrome**, through the free **RawBT** app.
 
-**Which printer app?** Set `PRINT_VIA` in `config.js`:
-- `"share"` (default): **พิมพ์** opens the phone's share menu with the receipt picture. Choose your printer app, e.g. **YAEN Receipt**, and print it there. Works on iPhone and Android. If the app isn't in the share menu, tap **บันทึกรูป** and open the picture from inside the printer app.
-- `"rawbt"`: sends straight to RawBT on Android, with no extra tap. The setup steps below are for this option.
-
 **One-time setup on the Android phone**
 1. Turn on the printer → phone **Settings → Bluetooth** → pick the printer (often `MP58`, `MTP-II`, `RPP02N` or `Printer001`) → PIN `0000` or `1234`.
 2. Install **RawBT** from the Play Store. Open it → **Settings → Connection: Bluetooth** → choose the printer. Set **paper width 58mm** and driver **ESC/POS**. Tap **Test print**.
