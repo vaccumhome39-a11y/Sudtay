@@ -83,7 +83,7 @@ The cart has a **🧾 ปิดการขาย · พิมพ์ใบเส
 - Thai text is drawn as a picture (384 dots wide), because the printer has no Thai font.
 - Bill numbers look like `691127-001` (Buddhist year, month, day, running number) and restart every day. They are counted on each phone separately.
 - Items marked **สอบถามราคา** can be given a price in the receipt window. That price is used for this receipt only.
-- **ส่วนลด** in the cart: type baht (`50`) or percent (`5%`). It shows on the receipt as รวมเป็นเงิน / ส่วนลด / รวมทั้งสิ้น, and is cleared with the cart.
+- **ส่วนลด** in the cart: type baht (`50`) or percent (`5%`). It shows on the receipt as รวมเป็นเงิน / ส่วนลด / รวมทั้งสิ้น, and is cleared with the cart. After printing, the cart is emptied automatically.
 - **QR at the bottom of the bill:** upload your payment QR picture as `assets/qr.png` and fill in `PAYEE_NAME` (and `PAYEE_NOTE` if you like) in `config.js`. The bill then shows the QR, the payee name and the amount to pay.
 - **รับเงินมา** is optional; when filled in, the receipt shows the change (เงินทอน).
 - **พิมพ์ซ้ำใบล่าสุด** in the cart prints the last receipt again, marked *(สำเนา)*.

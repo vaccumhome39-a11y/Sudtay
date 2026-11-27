@@ -30,6 +30,6 @@ window.APP_CONFIG = {
     PRINT_VIA: "rawbt",
     FONT_SCALE: 0.75,                     // text size on the bill: 1 = large, 0.85 = medium, 0.75 = small
     PAPER_DOTS: 384,                      // 58mm paper = 384 dots. Use 576 for 80mm paper
-    CLEAR_CART_AFTER_PRINT: true          // ask to empty the cart after printing
+    CLEAR_CART_AFTER_PRINT: true          // empty the cart right after printing
   }
 };
