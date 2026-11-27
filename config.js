@@ -7,6 +7,10 @@ window.APP_CONFIG = {
   // Used when DATA_URL is empty or can't be reached.
   FALLBACK_URL: "data.json",
 
+  // ยอดขาย → Google Sheet + สลิป → Google Drive, sent after every ปิดการขาย.
+  // "" = use the same Apps Script as DATA_URL (normal). Set SALES_KEY in the Apps Script first.
+  SALES_URL: "",
+
   // How long a customer's browser reuses downloaded data before asking again.
   CACHE_MINUTES: 5,
 

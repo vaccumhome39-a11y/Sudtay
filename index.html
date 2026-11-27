@@ -298,6 +298,27 @@ body.cart-open .drawer{transform:none}
 .rdone .acts button{padding:8px;font-size:14px}
 .rside .x{position:absolute;right:10px;top:10px}
 @media (max-width:720px){.rbox{grid-template-columns:1fr}.rprev{max-height:45vh}}
+/* ---------- sales summary (สรุปการขาย) ---------- */
+.sbox{position:relative;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);width:min(440px,100%);max-height:100%;overflow:auto;padding:18px 20px;display:grid;gap:12px}
+.sbox h2{margin:0;font-size:19px}
+.sbox .x{position:absolute;right:10px;top:10px}
+.sper{display:flex;gap:6px;flex-wrap:wrap}
+.sper button{flex:1;border:1px solid var(--line);background:none;border-radius:8px;padding:6px 8px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.sper button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.sdates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sdates label{display:grid;gap:4px;font-size:13.5px}
+.sdates input{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--bg);color:var(--ink);min-width:0}
+.sdates input:focus{outline:none;border-color:var(--accent)}
+.sbox .rsum .top{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:4px}
+.sbox .acts{display:flex;gap:8px}
+.sbox .acts button{flex:1;padding:11px;border-radius:9px;font-weight:700;font-size:15px}
+.sbox .acts button:disabled{opacity:.5}
+.ssync{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px;font-size:13.5px}
+.ssync label{display:grid;gap:4px}
+.ssync input{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--bg);color:var(--ink);min-width:0}
+.ssync input:focus{outline:none;border-color:var(--accent)}
+.ssync .rhint.err{color:#b42318}
+.ssync .rhint.ok{color:var(--good)}
 .mdet .orig{font-size:12.5px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:9px;font-size:14px;transition:.2s;z-index:20;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
@@ -460,6 +481,23 @@ body.cart-open .drawer{transform:none}
       <label>รับเงิน<input id="rccash" inputmode="decimal" autocomplete="off"></label>
       <div class="rsum" id="rcsum" aria-live="polite"></div>
       <div class="acts icons"><button class="ghost ib" id="rcsave" title="บันทึกรูป" aria-label="บันทึกรูป"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><button class="primary ib" id="rcprint" title="พิมพ์" aria-label="พิมพ์"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="ss" hidden role="dialog" aria-modal="true" aria-labelledby="ss-h">
+  <div class="bd" id="ssbd"></div>
+  <div class="sbox">
+    <h2 id="ss-h">สรุปการขาย</h2>
+    <button class="x" id="ssclose" aria-label="ปิด">✕</button>
+    <div class="sper" id="ssper"><button data-r="today">วันนี้</button><button data-r="yday">เมื่อวาน</button><button data-r="week">7 วัน</button><button data-r="month">เดือนนี้</button></div>
+    <div class="sdates"><label>ตั้งแต่<input type="date" id="ssfrom"></label><label>ถึง<input type="date" id="ssto"></label></div>
+    <div class="rsum" id="sssum" aria-live="polite"></div>
+    <div class="acts"><button class="ghost" id="ssshare">แชร์ PDF</button><button class="primary" id="sspdf">ดาวน์โหลด PDF</button></div>
+    <p class="rhint">นับจากใบเสร็จที่กดพิมพ์หรือบันทึกรูปบนเครื่องนี้</p>
+    <div class="ssync" id="sssync">
+      <b>Google Sheet + Drive</b>
+      <label>รหัสบันทึกยอด<input id="sskey" type="password" autocomplete="off" placeholder="รหัสเดียวกับ SALES_KEY"></label>
+      <p class="rhint" id="ssnote"></p>
     </div>
   </div>
 </div>
@@ -872,7 +910,9 @@ function renderCart(){
    <div id="sumbox"></div>
    <div class="acts"><button class="ghost" id="clr"${codes.length?'':' disabled'}>ล้างตะกร้า</button><button class="ghost" id="copy"${codes.length?'':' disabled'}>คัดลอกรายการ</button>${lastReceipt()?`<button class="ghost" id="rprt" title="พิมพ์ซ้ำใบล่าสุด ${esc(lastReceipt().d.no)}">พิมพ์ซ้ำ</button>`:''}</div>
    <button class="primary wide" id="prt"${codes.length?'':' disabled'}>ปิดการขาย</button>
+   <button class="reprint" id="sales">สรุปการขาย (PDF)</button>
 `;
+  $('#sales').onclick=openSales;
   const sums=()=>{ const d=discOf(sub); $('#sumbox').innerHTML=d.amt>0
       ?`<div class="sum sm"><span>รวมเป็นเงิน</span><span>฿${fmt(sub)}</span></div><div class="sum sm dl"><span>ส่วนลด${d.pct?' '+d.pct+'%':''}</span><span>−฿${fmt(d.amt)}</span></div><div class="sum"><span>ยอดสุทธิ</span><b>฿${fmt(r2(sub-d.amt))}</b></div>`
       :`<div class="sum"><span>รวมโดยประมาณ</span><b>฿${fmt(sub)}</b></div>`; return d; };
@@ -910,7 +950,7 @@ function closeModal(){ $('#modal').hidden=true; mCode=null; }
 $('#mimg').addEventListener('click',e=>{const b=e.target.closest('[data-m]'); if(b) openModal(($('#fs').hidden?currentList():fsList)[+b.dataset.m].p.key)});
 $('#mbd').onclick=closeModal; $('#mclose').onclick=closeModal;
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){ if(RS) closeReceipt(); else if(mCode) closeModal(); else if(document.body.classList.contains('cart-open')) openCart(false); else if(!$('#fs').hidden) closeFull(); else if(!$('#conv').hidden) toggleConv(false); }
+  if(e.key==='Escape'){ if(!$('#ss').hidden) closeSales(); else if(RS) closeReceipt(); else if(mCode) closeModal(); else if(document.body.classList.contains('cart-open')) openCart(false); else if(!$('#fs').hidden) closeFull(); else if(!$('#conv').hidden) toggleConv(false); }
   if(mCode&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ const b=document.querySelector(`.mnav.${e.key==='ArrowRight'?'r':'l'}`); if(b) b.click(); }
 });
 
@@ -1095,6 +1135,7 @@ async function refreshReceipt(){
 function commitReceipt(){ /* first print/save of a new receipt uses up its bill number and becomes "last receipt" */
   if(RS.mode!=='new'||RS.sent) return; RS.sent=true; takeBillNo(RS.no);
   const d=currentReceipt(); try{ localStorage.setItem(LAST_LS,JSON.stringify({d:Object.assign({},d,{when:d.when.toISOString()})})); }catch(e){}
+  logSale(d); queueSale(d,RS.cv);
   renderCart();
 }
 let rcDeb;
@@ -1120,6 +1161,188 @@ $('#rcclose').onclick=closeReceipt; $('#rcbd').onclick=closeReceipt;
 window.__receiptTest=()=>{ const pick=f=>P.find(f);
   const a=pick(p=>p.price>0&&p.name.length>45&&!p.rate)||pick(p=>p.price>0), b=pick(p=>p.rate>0&&p.price>0), c=pick(p=>!(p.price>0));
   [a,b,c].filter(Boolean).forEach((p,i)=>{ cart[p.key]=i+2; }); saveCart(); renderCart(); renderStrip(); openReceipt('new'); return [a,b,c].map(p=>p&&p.key); };
+
+/* ---------- สรุปการขาย (sales summary) → PDF ---------- */
+/* Every new receipt that is printed or saved is added to a sales log kept on this device (localStorage). */
+const SALES_LS='sales-log-v1', SALES_MAX=5000;
+const salesLog=()=>{ try{ const a=JSON.parse(localStorage.getItem(SALES_LS)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+function logSale(d){ const a=salesLog();
+  a.push({no:d.no,when:d.when.toISOString(),sub:d.sub,disc:d.disc,pct:d.pct||0,total:d.total,cash:d.cash,
+    items:d.items.map(i=>({code:i.code,name:i.name,unit:i.unit,q:i.q,each:i.each,total:i.total,ask:!!i.ask}))});
+  while(a.length>SALES_MAX) a.shift();
+  try{ localStorage.setItem(SALES_LS,JSON.stringify(a)); }catch(e){ toast('บันทึกยอดขายไม่สำเร็จ: ที่เก็บข้อมูลในเครื่องเต็ม'); } }
+const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const ymdDate=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const thDay=k=>ymdDate(k).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+const periodTxt=S=>S.from===S.to?thDay(S.from):thDay(S.from)+' – '+thDay(S.to);
+function salesIn(from,to){ /* from/to: 'YYYY-MM-DD' (local time), inclusive */
+  const bills=salesLog().map(b=>Object.assign({},b,{t:new Date(b.when)})).filter(b=>{ const k=ymd(b.t); return k>=from&&k<=to; }).sort((a,b)=>a.t-b.t);
+  const prod=new Map(), days=new Map(); let sub=0,disc=0,total=0,ask=0,cnt=0;
+  for(const b of bills){ sub+=b.sub; disc+=b.disc; total+=b.total;
+    const k=ymd(b.t), dd=days.get(k)||{n:0,total:0}; dd.n++; dd.total+=b.total; days.set(k,dd);
+    for(const i of b.items){ cnt++; if(i.ask) ask++;
+      const key=(i.code||i.name)+'|'+i.unit, p=prod.get(key)||{code:i.code,name:i.name,unit:i.unit,q:0,total:0,ask:0};
+      p.q+=i.q; p.total+=i.total; if(i.ask) p.ask++; prod.set(key,p); } }
+  return {from,to,bills,sub:r2(sub),disc:r2(disc),total:r2(total),ask,cnt,
+    days:[...days].map(([k,v])=>({k,n:v.n,total:r2(v.total)})),
+    prods:[...prod.values()].map(p=>Object.assign(p,{total:r2(p.total)})).sort((a,b)=>b.total-a.total||b.q-a.q)};
+}
+
+/* A4 pages drawn on canvases (150 dpi), so Thai text renders with the browser's own fonts */
+async function salesPages(S){
+  const W=1240,H=1754,M=90,BOT=H-M-20,FF='"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif', ACC='#c2410c';
+  const F=(s,w=400)=>`${w} ${s}px ${FF}`;
+  try{ await Promise.all([400,600,700].map(w=>document.fonts.load(F(20,w),'กขค฿0'))); await document.fonts.ready; }catch(e){}
+  const pages=[], per=periodTxt(S); let ctx,y;
+  const txt=(t,x,yy,{s=21,w=400,al='left',c='#111'}={})=>{ ctx.font=F(s,w); ctx.fillStyle=c; ctx.textAlign=al; ctx.fillText(String(t),x,yy); };
+  const newPage=()=>{ const cv=document.createElement('canvas'); cv.width=W; cv.height=H; ctx=cv.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); ctx.textBaseline='alphabetic'; pages.push(cv); y=M;
+    if(pages.length>1){ txt(`${RC.SHOP_NAME?RC.SHOP_NAME+' · ':''}สรุปการขาย ${per}`,M,y+16,{s:18,c:'#666'}); y+=46; } };
+  const heading=t=>{ if(y+130>BOT) newPage(); y+=18; txt(t,M,y+30,{s:27,w:700}); y+=44; ctx.fillStyle=ACC; ctx.fillRect(M,y,60,4); y+=18; };
+  const table=(cols,rows)=>{ let x=M; const tw=W-2*M, LH=31, PAD=11;
+    cols.forEach(c=>{ c.x=x; c.px=Math.round(c.w*tw); x+=c.px; });
+    const cell=(c,t,yy,o)=>txt(t,c.al==='right'?c.x+c.px-10:c.x+10,yy,Object.assign({al:c.al||'left'},o));
+    const head=()=>{ ctx.fillStyle='#f1efec'; ctx.fillRect(M,y,tw,LH+PAD*2-6); cols.forEach(c=>cell(c,c.h,y+PAD+21,{s:18,w:600,c:'#444'})); y+=LH+PAD*2-6; };
+    head();
+    rows.forEach(r=>{ ctx.font=F(20,r.b?600:400);
+      const lines=cols.map((c,i)=>wrapText(ctx,String(r.v[i]??''),c.px-20)), n=Math.max(...lines.map(l=>l.length)), h=n*LH+PAD;
+      if(y+h>BOT){ newPage(); head(); }
+      cols.forEach((c,i)=>lines[i].forEach((ln,k)=>cell(c,ln,y+PAD+21+k*LH,{s:20,w:r.b?600:400,c:(r.c&&r.c[i])||'#111'})));
+      y+=h+4; ctx.fillStyle='#e3e0dc'; ctx.fillRect(M,y-2,tw,1); });
+    y+=10; };
+
+  newPage();
+  /* header */
+  if(RC.SHOP_NAME){ txt(RC.SHOP_NAME,M,y+38,{s:38,w:700}); y+=52; }
+  const sub=[RC.ADDRESS,RC.PHONE&&'โทร '+RC.PHONE,RC.TAX_ID&&'เลขประจำตัวผู้เสียภาษี '+RC.TAX_ID].filter(Boolean).join('  ·  ');
+  if(sub){ ctx.font=F(19); for(const ln of wrapText(ctx,sub,W-2*M)){ txt(ln,M,y+24,{s:19,c:'#555'}); y+=30; } }
+  y+=16; txt('สรุปการขาย',M,y+40,{s:40,w:700,c:ACC}); y+=56;
+  txt(per,M,y+26,{s:24,w:600}); y+=46;
+  /* summary boxes */
+  const box=[['จำนวนบิล',S.bills.length.toLocaleString('th-TH')],['ยอดรวม',money(S.sub)],['ส่วนลด',S.disc>0?'−'+money(S.disc):'0.00'],['ยอดขายสุทธิ',money(S.total)]];
+  const gap=18, bw=(W-2*M-gap*3)/4, bh=118;
+  box.forEach(([l,v],i)=>{ const bx=M+i*(bw+gap), last=i===3;
+    ctx.fillStyle=last?ACC:'#f6f4f1'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,y,bw,bh,14):ctx.rect(bx,y,bw,bh); ctx.fill();
+    txt(l,bx+20,y+40,{s:19,c:last?'#fff':'#555'}); txt((i?'฿':'')+v,bx+20,y+90,{s:i===3?34:30,w:700,c:last?'#fff':'#111'}); });
+  y+=bh+18;
+  if(S.ask){ txt(`* มี ${S.ask} รายการที่ขายแบบไม่มีราคา จึงไม่รวมในยอด`,M,y+22,{s:18,c:'#b42318'}); y+=34; }
+  if(!S.bills.length){ y+=40; txt('ไม่มียอดขายในช่วงวันที่นี้',W/2,y+30,{s:26,al:'center',c:'#777'}); }
+  else{
+    if(S.days.length>1){ heading('ยอดขายรายวัน');
+      table([{h:'วันที่',w:.5},{h:'จำนวนบิล',w:.2,al:'right'},{h:'ยอดขายสุทธิ (บาท)',w:.3,al:'right'}],
+        S.days.map(d=>({v:[ymdDate(d.k).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),d.n.toLocaleString('th-TH'),money(d.total)]}))
+        .concat([{b:1,v:['รวม',S.bills.length.toLocaleString('th-TH'),money(S.total)]}])); }
+    heading(`สินค้าที่ขาย (${S.prods.length.toLocaleString('th-TH')} รายการ)`);
+    table([{h:'#',w:.06},{h:'สินค้า',w:.5},{h:'จำนวน',w:.2,al:'right'},{h:'ยอดเงิน (บาท)',w:.24,al:'right'}],
+      S.prods.map((p,i)=>({v:[i+1,p.name+(p.code?'  ['+p.code+']':''),qtyTxt(p.q)+' '+(p.unit||''),p.total>0?money(p.total):(p.ask?'ไม่มีราคา':'0.00')],c:[,,,p.total>0?null:'#b42318']}))
+      .concat([{b:1,v:['','รวมก่อนส่วนลด','',money(S.sub)]}]));
+    heading('รายการบิล');
+    table([{h:'เลขที่บิล',w:.2},{h:'วันเวลา',w:.3},{h:'สินค้า',w:.12,al:'right'},{h:'ส่วนลด',w:.16,al:'right'},{h:'ยอดสุทธิ (บาท)',w:.22,al:'right'}],
+      S.bills.map(b=>({v:[b.no,b.t.toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}),b.items.length,b.disc>0?'−'+money(b.disc):'–',money(b.total)]}))
+      .concat([{b:1,v:['รวม','',S.cnt.toLocaleString('th-TH'),S.disc>0?'−'+money(S.disc):'–',money(S.total)]}])); }
+  /* footer on every page */
+  const made='พิมพ์เมื่อ '+thaiDate(new Date());
+  pages.forEach((cv,i)=>{ ctx=cv.getContext('2d'); ctx.fillStyle='#e3e0dc'; ctx.fillRect(M,H-78,W-2*M,1);
+    txt(made,M,H-46,{s:17,c:'#777'}); txt(`หน้า ${i+1}/${pages.length}`,W-M,H-46,{s:17,al:'right',c:'#777'}); });
+  return pages;
+}
+
+/* tiny PDF writer: one JPEG per A4 page, no library needed */
+async function pagesToPDF(pages){
+  const enc=new TextEncoder(), parts=[], offs=[]; let len=0;
+  const add=x=>{ const b=typeof x==='string'?enc.encode(x):x; parts.push(b); len+=b.length; };
+  const obj=(i,body)=>{ offs[i]=len; add(`${i} 0 obj\n`); body(); add('\nendobj\n'); };
+  const jpgs=await Promise.all(pages.map(cv=>new Promise((res,rej)=>cv.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a))):rej(new Error('jpeg')),'image/jpeg',0.88))));
+  const n=pages.length, PW=595.28, PH=841.89;
+  add('%PDF-1.4\n%âãÏÓ\n');
+  obj(1,()=>add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>add(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_,i)=>`${3+3*i} 0 R`).join(' ')}] >>`));
+  pages.forEach((cv,i)=>{ const p=3+3*i, cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(p,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>add(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p+2,()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgs[i].length} >>\nstream\n`); add(jpgs[i]); add('\nendstream'); }); });
+  const xref=len, size=3+3*n;
+  add(`xref\n0 ${size}\n0000000000 65535 f \n`+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
+  add(`trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+/* dialog */
+function salesRange(){ let f=$('#ssfrom').value, t=$('#ssto').value; const today=ymd(new Date());
+  if(!f) f=t||today; if(!t) t=f; if(f>t) [f,t]=[t,f]; return [f,t]; }
+function setRange(r){ const now=new Date(), d=n=>{ const x=new Date(now); x.setDate(x.getDate()-n); return ymd(x); };
+  const [f,t]={today:[d(0),d(0)],yday:[d(1),d(1)],week:[d(6),d(0)],month:[ymd(new Date(now.getFullYear(),now.getMonth(),1)),d(0)]}[r]||[d(0),d(0)];
+  $('#ssfrom').value=f; $('#ssto').value=t; renderSales(); }
+function renderSales(){ const [f,t]=salesRange(), S=salesIn(f,t), now=new Date(), d=n=>{ const x=new Date(now); x.setDate(x.getDate()-n); return ymd(x); };
+  const presets={today:[d(0),d(0)],yday:[d(1),d(1)],week:[d(6),d(0)],month:[ymd(new Date(now.getFullYear(),now.getMonth(),1)),d(0)]};
+  document.querySelectorAll('#ssper button').forEach(b=>{ const p=presets[b.dataset.r]; b.setAttribute('aria-pressed',String(p[0]===f&&p[1]===t)); });
+  const top=S.prods.filter(p=>p.total>0).slice(0,3).map(p=>cut(p.name,26)).join(', ');
+  $('#sssum').innerHTML=`<span>จำนวนบิล</span><span class="sm">${S.bills.length.toLocaleString('th-TH')}</span>`+
+    (S.disc>0?`<span>ยอดรวม</span><span class="sm">฿${money(S.sub)}</span><span>ส่วนลด</span><span class="sm">−฿${money(S.disc)}</span>`:'')+
+    `<span>ยอดขายสุทธิ</span><b>฿${money(S.total)}</b>`+
+    (top?`<span class="top">ขายดี: ${esc(top)}</span>`:'')+(S.bills.length?'':`<span class="top">ยังไม่มียอดขายในช่วงนี้</span>`);
+  $('#ssshare').hidden=!canSharePdf();
+  return S; }
+const canSharePdf=()=>{ try{ return !!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.pdf',{type:'application/pdf'})]})); }catch(e){ return false; } };
+function openSales(){ if(!$('#ssfrom').value) setRange('today'); else renderSales(); updateSyncNote(); openCart(false); $('#ss').hidden=false; $('#ssclose').focus(); }
+function closeSales(){ $('#ss').hidden=true; }
+let ssBusy=false;
+async function makeSalesPDF(){ const S=renderSales(), name=`สรุปการขาย-${S.from}${S.to!==S.from?'_'+S.to:''}.pdf`;
+  const blob=await pagesToPDF(await salesPages(S)); return new File([blob],name,{type:'application/pdf'}); }
+async function salesAction(share){ if(ssBusy) return; ssBusy=true; const btns=[$('#sspdf'),$('#ssshare')]; btns.forEach(b=>b.disabled=true);
+  toast('กำลังสร้าง PDF…');
+  try{ const file=await makeSalesPDF();
+    if(share){ try{ await navigator.share({files:[file],title:file.name.replace(/\.pdf$/,'')}); }catch(e){ if(!(e&&e.name==='AbortError')) toast('แชร์ไม่สำเร็จ ลองกด ดาวน์โหลด PDF แทน'); } }
+    else{ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000); toast('ดาวน์โหลด PDF แล้ว'); } }
+  catch(e){ console.error(e); toast('สร้าง PDF ไม่สำเร็จ'); }
+  finally{ ssBusy=false; btns.forEach(b=>b.disabled=false); } }
+$('#ssper').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(b) setRange(b.dataset.r); });
+$('#ssfrom').onchange=$('#ssto').onchange=renderSales;
+$('#sspdf').onclick=()=>salesAction(false); $('#ssshare').onclick=()=>salesAction(true);
+$('#ssclose').onclick=closeSales; $('#ssbd').onclick=closeSales;
+/* ---------- send each sale to Google Sheet (row) + Google Drive (slip picture), through the Apps Script ---------- */
+/* Bills wait in a queue on this device and are sent again later if the phone is offline. */
+const SYNC_URL=CFG.SALES_URL||CFG.DATA_URL||'';
+const QUEUE_LS='sales-queue-v1', KEY_LS='sales-key-v1', DEV_LS='device-id-v1';
+const devId=(()=>{ let d=''; try{d=localStorage.getItem(DEV_LS)||''}catch(e){}
+  if(!d){ d=Math.random().toString(36).slice(2,8); try{localStorage.setItem(DEV_LS,d)}catch(e){} } return d; })();
+const salesKey=()=>{ try{ return localStorage.getItem(KEY_LS)||''; }catch(e){ return ''; } };
+const syncQueue=()=>{ try{ const a=JSON.parse(localStorage.getItem(QUEUE_LS)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+function saveQueue(q){ try{ localStorage.setItem(QUEUE_LS,JSON.stringify(q)); return; }catch(e){}
+  /* storage full: keep every row, drop the pictures of the older bills */
+  try{ q.forEach((x,i)=>{ if(i<q.length-5) delete x.slip; }); localStorage.setItem(QUEUE_LS,JSON.stringify(q)); }catch(e){} }
+function queueSale(d,cv){ if(!SYNC_URL) return; let slip='';
+  try{ if(cv) slip=cv.toDataURL('image/png').split(',')[1]; }catch(e){}
+  const q=syncQueue(); q.push({id:devId+'-'+d.no+'-'+d.when.getTime(),no:d.no,when:d.when.toISOString(),items:d.items.length,total:d.total,slip});
+  saveQueue(q); flushSales(); }
+let flushing=false, syncErr='';
+async function flushSales(){
+  if(flushing||!SYNC_URL||!salesKey()||!syncQueue().length){ updateSyncNote(); return; }
+  flushing=true; updateSyncNote();
+  try{ for(let q=syncQueue(); q.length; q=syncQueue()){ const x=q[0];
+      /* text/plain avoids the CORS preflight that Apps Script can't answer */
+      const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:salesKey()},x))});
+      const j=await r.json();
+      if(!j.ok){ syncErr=j.error==='bad key'?'รหัสบันทึกยอดไม่ถูกต้อง':'Apps Script: '+j.error; toast('บันทึกยอดลง Google Sheet ไม่สำเร็จ'); break; }
+      syncErr=''; saveQueue(syncQueue().filter(y=>y.id!==x.id)); } }
+  catch(e){ console.warn('sales sync',e); syncErr='ส่งไม่สำเร็จ (ไม่มีเน็ต?) จะลองใหม่อัตโนมัติ'; }
+  finally{ flushing=false; updateSyncNote(); } }
+function updateSyncNote(){ const n=syncQueue().length, el=$('#ssnote'); if(!el) return; el.className='rhint';
+  if(!SYNC_URL){ el.textContent='ยังไม่ได้ใส่ลิงก์ Apps Script ใน config.js'; return; }
+  if(!salesKey()){ el.textContent='ใส่รหัสเพื่อเริ่มบันทึกยอดลง Google Sheet'+(n?` (รอส่ง ${n} บิล)`:''); return; }
+  if(flushing){ el.textContent=`กำลังส่ง ${n} บิล…`; return; }
+  if(syncErr){ el.className='rhint err'; el.textContent=syncErr+(n?` · รอส่ง ${n} บิล`:''); return; }
+  el.className='rhint ok'; el.textContent=n?`รอส่ง ${n} บิล`:'✓ ส่งลง Google Sheet ครบแล้ว'; }
+$('#sskey').value=salesKey();
+$('#sskey').onchange=e=>{ try{ localStorage.setItem(KEY_LS,e.target.value.trim()); }catch(x){} syncErr=''; flushSales(); };
+$('#sssync').hidden=!SYNC_URL;
+addEventListener('online',flushSales);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') flushSales(); });
+setInterval(()=>{ if(syncQueue().length) flushSales(); },120000);
+setTimeout(flushSales,3000);
+
+/* console helper: await window.__salesPDF() returns the PDF File for the dates in the dialog */
+window.__salesPDF=makeSalesPDF;
 
 /* ---------- unit converter (length) ---------- */
 const UNITS=[['mm','มิลลิเมตร (มม.)','มม.',1],['cm','เซนติเมตร (ซม.)','ซม.',10],['m','เมตร (ม.)','ม.',1000],['in','นิ้ว','นิ้ว',25.4],['hun','หุน (1/8 นิ้ว)','หุน',3.175],['ft','ฟุต','ฟุต',304.8],['wa','วา (2 ม.)','วา',2000]];

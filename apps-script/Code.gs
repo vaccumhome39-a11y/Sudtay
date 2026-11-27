@@ -98,6 +98,106 @@ function clearCache() {
   cache.removeAll(keys);
 }
 
+/* ------------------------------------------------------------------------
+ * ยอดขาย: after each ปิดการขาย the app POSTs the bill here.
+ *   - one row in the sheet "ยอดขาย": เลขที่บิล | วันเวลา | จำนวนรายการ | ยอดสุทธิ | สลิป | รหัสอ้างอิง
+ *   - the receipt picture goes to Google Drive: สลิปการขาย / 2569-11-28 / ใบเสร็จ-691128-001.png
+ *
+ * Setup (once):
+ *   1. Script properties → add  SALES_KEY = a code you choose (e.g. kitti2569). Type the same code once
+ *      on each phone in the app (ตะกร้า → สรุปการขาย → รหัสบันทึกยอด). Without it nobody else can add sales.
+ *   2. Optional: SLIP_FOLDER_ID = the ID of a Drive folder to use. If empty, a folder named
+ *      SLIP_FOLDER_NAME is created in your My Drive the first time.
+ *   3. Run testSales once and allow access to Google Drive when Google asks.
+ *   4. Deploy → Manage deployments → ✏️ → Version: New version → Deploy (same URL).
+ * ------------------------------------------------------------------------ */
+const SALES_SHEET = 'ยอดขาย';
+const SLIP_FOLDER_NAME = 'สลิปการขาย';
+const TZ = 'Asia/Bangkok';
+
+function doPost(e) {
+  let out;
+  try {
+    out = saveSale_(JSON.parse(e.postData.contents));
+  } catch (err) {
+    out = { ok: false, error: String(err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function saveSale_(b) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('SALES_KEY');
+  if (!key) throw new Error('SALES_KEY is not set in Script properties');
+  if (String(b.key || '') !== key) throw new Error('bad key');
+  if (!b.no || !b.when || !b.id) throw new Error('missing bill data');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sh = salesSheet_();
+    const id = String(b.id);
+    // the app may send the same bill again if the first answer was lost: skip it
+    const last = sh.getLastRow();
+    if (last > 1) {
+      const n = Math.min(2000, last - 1);
+      const ids = sh.getRange(last - n + 1, 6, n, 1).getValues();
+      for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) return { ok: true, dup: true };
+    }
+    const when = new Date(b.when);
+    let url = '';
+    if (b.slip) {
+      const blob = Utilities.newBlob(Utilities.base64Decode(b.slip), 'image/png', 'ใบเสร็จ-' + b.no + '.png');
+      url = dayFolder_(when).createFile(blob).getUrl();
+    }
+    sh.appendRow(["'" + b.no, when, Number(b.items) || 0, Number(b.total) || 0, url, id]);
+    return { ok: true, url: url };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function salesSheet_() {
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) throw new Error('SHEET_ID is not set in Script properties');
+  const ss = SpreadsheetApp.openById(id);
+  let sh = ss.getSheetByName(SALES_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(SALES_SHEET);
+    sh.appendRow(['เลขที่บิล', 'วันเวลา', 'จำนวนรายการ', 'ยอดสุทธิ', 'สลิป', 'รหัสอ้างอิง']);
+    sh.setFrozenRows(1);
+    sh.getRange('1:1').setFontWeight('bold');
+    sh.getRange('B:B').setNumberFormat('dd/mm/yyyy hh:mm');
+    sh.getRange('D:D').setNumberFormat('#,##0.00');
+  }
+  return sh;
+}
+
+/** Folder for one day, named in the Buddhist year: 2569-11-28 */
+function dayFolder_(when) {
+  const props = PropertiesService.getScriptProperties();
+  let root = null;
+  const rootId = props.getProperty('SLIP_FOLDER_ID');
+  if (rootId) { try { root = DriveApp.getFolderById(rootId); } catch (e) { root = null; } }
+  if (!root) {
+    const it = DriveApp.getFoldersByName(SLIP_FOLDER_NAME);
+    root = it.hasNext() ? it.next() : DriveApp.createFolder(SLIP_FOLDER_NAME);
+    props.setProperty('SLIP_FOLDER_ID', root.getId());
+  }
+  const name = (Number(Utilities.formatDate(when, TZ, 'yyyy')) + 543) + Utilities.formatDate(when, TZ, '-MM-dd');
+  const days = root.getFoldersByName(name);
+  return days.hasNext() ? days.next() : root.createFolder(name);
+}
+
+/** Run once from the editor: asks for Drive access, creates the ยอดขาย sheet and today's folder. */
+function testSales() {
+  const sh = salesSheet_();
+  const f = dayFolder_(new Date());
+  Logger.log('Sheet: ' + sh.getName() + ' (' + (sh.getLastRow() - 1) + ' bills)');
+  Logger.log('Today\'s slip folder: ' + f.getUrl());
+  if (!PropertiesService.getScriptProperties().getProperty('SALES_KEY')) Logger.log('⚠ Add SALES_KEY in Script properties');
+}
+
 /** Run once from the editor to grant access and check the numbers. */
 function testBuild() {
   const d = buildData_();
