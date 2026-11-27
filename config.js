@@ -24,6 +24,10 @@ window.APP_CONFIG = {
     QR_IMAGE: "assets/qr.png",            // "" = no QR
     PAYEE_NAME: "",                       // ← ชื่อบัญชีผู้รับเงิน
     PAYEE_NOTE: "",                       // e.g. "พร้อมเพย์ 08x-xxx-xxxx" or "ธนาคาร... เลขที่บัญชี ..."
+    // How the พิมพ์ button prints:
+    //   "share" → opens the phone's share menu with the receipt picture; choose your printer app (e.g. YAEN Receipt). Works on iPhone and Android.
+    //   "rawbt" → sends straight to the RawBT app (Android only, no extra tap).
+    PRINT_VIA: "share",
     FONT_SCALE: 0.75,                     // text size on the bill: 1 = large, 0.85 = medium, 0.75 = small
     PAPER_DOTS: 384,                      // 58mm paper = 384 dots. Use 576 for 80mm paper
     CLEAR_CART_AFTER_PRINT: true          // ask to empty the cart after printing

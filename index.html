@@ -918,8 +918,14 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- receipt (ใบเสร็จ): 58mm thermal printer, ESC/POS raster image, sent through the RawBT app on Android ---------- */
 /* Thai is drawn on a canvas and printed as a picture, because these printers have no Thai font. */
-const RC=Object.assign({SHOP_NAME:'',ADDRESS:'',PHONE:'',TAX_ID:'',TITLE:'ใบเสร็จรับเงิน',FOOTER:'ขอบคุณที่อุดหนุน',LOGO:'',PAYMENT_TITLE:'ชำระเงินด้วยการสแกน QR',QR_IMAGE:'',PAYEE_NAME:'',PAYEE_NOTE:'',PAPER_DOTS:384,FONT_SCALE:0.85,CLEAR_CART_AFTER_PRINT:true},CFG.RECEIPT||{});
+const RC=Object.assign({SHOP_NAME:'',ADDRESS:'',PHONE:'',TAX_ID:'',TITLE:'ใบเสร็จรับเงิน',FOOTER:'ขอบคุณที่อุดหนุน',LOGO:'',PAYMENT_TITLE:'ชำระเงินด้วยการสแกน QR',QR_IMAGE:'',PAYEE_NAME:'',PAYEE_NOTE:'',PRINT_VIA:'share',PAPER_DOTS:384,FONT_SCALE:0.85,CLEAR_CART_AFTER_PRINT:true},CFG.RECEIPT||{});
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
+/* PRINT_VIA 'share': the พิมพ์ button opens the phone's share menu with the receipt picture → pick the printer app (e.g. YAEN Receipt).
+   PRINT_VIA 'rawbt': sends ESC/POS straight to the RawBT app (Android only). */
+const CAN_SHARE_FILES=(()=>{ try{ return !!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.png',{type:'image/png'})]})); }catch(e){ return false; } })();
+const VIA=String(RC.PRINT_VIA||'share').toLowerCase()==='rawbt'?'rawbt':'share';
+const canPrint=()=>VIA==='rawbt'?IS_ANDROID:CAN_SHARE_FILES;
+const cvBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
 const GRA=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'grapheme'}):null;
 const pieces=(t,g)=>{ const S=g?GRA:SEG; return S?[...S.segment(t)].map(x=>x.segment):Array.from(t); };
 function wrapText(ctx,text,maxW){ const out=[];
@@ -1038,8 +1044,10 @@ function openReceipt(mode){
   else { const t=new Date(); RS={mode,no:peekBillNo(t),when:t,over:{},sent:false}; $('#rccash').value=''; }
   $('#rccash').disabled=mode==='reprint'; delete $('#rcask').dataset.keys;
   $('#rcdone').hidden=true; $('#rc').hidden=false; openCart(false);
-  $('#rcprint').hidden=!IS_ANDROID;
-  $('#rchint').innerHTML=IS_ANDROID?'กด <b>พิมพ์</b> แล้วแอป RawBT จะส่งไปเครื่องพิมพ์':'การพิมพ์ใช้ได้บนมือถือ <b>Android</b> ที่ติดตั้งแอป RawBT · บนเครื่องนี้กด <b>บันทึกรูป</b> แล้วส่งให้ลูกค้าทาง LINE ได้';
+  $('#rcprint').hidden=!canPrint();
+  $('#rchint').innerHTML=!canPrint()?(VIA==='rawbt'?'การพิมพ์ด้วย RawBT ใช้ได้บนมือถือ <b>Android</b> เท่านั้น':'เครื่องนี้แชร์รูปไม่ได้')+' · กด <b>บันทึกรูป</b> แล้วเปิดรูปในแอปเครื่องพิมพ์ หรือส่งให้ลูกค้าทาง LINE'
+    :VIA==='rawbt'?'กด <b>พิมพ์</b> แล้วแอป RawBT จะส่งไปเครื่องพิมพ์'
+    :'กด <b>พิมพ์</b> แล้วเลือกแอปเครื่องพิมพ์ (เช่น <b>YAEN Receipt</b>) จากเมนูแชร์ · ถ้าไม่มีในรายการ ให้กด <b>บันทึกรูป</b> แล้วเปิดรูปจากในแอป';
   refreshReceipt(); $('#rcclose').focus();
 }
 function closeReceipt(){ $('#rc').hidden=true; RS=null; }
@@ -1074,8 +1082,12 @@ $('#rc').addEventListener('input',e=>{ if(!RS) return;
   else if(e.target.id!=='rccash') return;
   clearTimeout(rcDeb); rcDeb=setTimeout(refreshReceipt,250); });
 $('#rcprint').onclick=async()=>{ if(!RS) return; clearTimeout(rcDeb); await refreshReceipt(); if(!RS||!RS.cv) return;
-  commitReceipt(); sendToRawBT(escposBytes(RS.cv));
-  toast('ส่งไปเครื่องพิมพ์แล้ว · ถ้าไม่มีอะไรเกิดขึ้น ให้ติดตั้งแอป RawBT');
+  const st=RS, no=st.mode==='new'?st.no:st.d.no;
+  if(VIA==='rawbt'){ commitReceipt(); sendToRawBT(escposBytes(st.cv)); toast('ส่งไปเครื่องพิมพ์แล้ว · ถ้าไม่มีอะไรเกิดขึ้น ให้ติดตั้งแอป RawBT'); }
+  else { const file=new File([await cvBlob(st.cv)],`ใบเสร็จ-${no}.png`,{type:'image/png'});
+    try{ await navigator.share({files:[file],title:'ใบเสร็จ '+no}); }
+    catch(e){ if(e&&e.name==='AbortError') return; toast('แชร์ไม่สำเร็จ ลองกด บันทึกรูป แทน'); return; }
+    if(RS!==st) return; commitReceipt(); }
   if(RS.mode==='new'&&RC.CLEAR_CART_AFTER_PRINT) $('#rcdone').hidden=false; };
 $('#rcsave').onclick=async()=>{ if(!RS) return; clearTimeout(rcDeb); await refreshReceipt(); if(!RS||!RS.cv) return;
   const no=RS.mode==='new'?RS.no:RS.d.no; commitReceipt();
