@@ -253,22 +253,22 @@ body.cart-open .drawer{transform:none}
 .qty button{border:1px solid var(--line);background:var(--bg);width:28px;height:28px;border-radius:7px}
 .qty input{width:48px;text-align:center;font:inherit;font-family:var(--f-mono);border:1px solid var(--line);border-radius:7px;height:28px;background:var(--bg);color:var(--ink)}
 .rm{border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;justify-self:end}
-.tot{border-top:1px solid var(--line);padding:14px 20px 18px;display:grid;gap:8px}
-.tot .sum{display:flex;justify-content:space-between;font-size:15px}
-.tot .sum b{font-family:var(--f-mono);font-size:22px;font-variant-numeric:tabular-nums}
+.tot{border-top:1px solid var(--line);padding:8px 16px 10px;display:grid;gap:5px}
+.tot .sum{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.tot .sum b{font-family:var(--f-mono);font-size:18px;font-variant-numeric:tabular-nums}
 .tot .note{font-size:12.5px;color:var(--muted)}
-.tot .acts{display:flex;gap:8px}
-.tot .acts button{flex:1;padding:10px;border-radius:9px;font-weight:600}
+.tot .acts{display:flex;gap:6px}
+.tot .acts button{flex:1;padding:6px 8px;border-radius:8px;font-weight:600;font-size:13px}
 .primary{border:0;background:var(--accent);color:var(--accent-ink)}
 .ghost{border:1px solid var(--line);background:none}
 /* ---------- receipt ---------- */
-.tot .wide{width:100%;padding:11px;border-radius:9px;font-weight:700;font-size:15.5px;display:flex;gap:8px;justify-content:center;align-items:center}
-.disc{display:flex;align-items:center;gap:10px;font-size:14px}
-.disc span{flex:0 0 auto;color:var(--muted)}
-.disc input{flex:1;min-width:0;font:inherit;font-family:var(--f-mono);font-size:15px;border:1.5px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--bg);color:var(--ink)}
+.tot .wide{width:100%;padding:8px;border-radius:8px;font-weight:700;font-size:14.5px;display:flex;gap:8px;justify-content:center;align-items:center}
+.disc{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.disc span{flex:0 0 auto}
+.disc input{flex:1;min-width:0;font:inherit;font-family:var(--f-mono);font-size:15px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink)}
 .disc input:focus{outline:none;border-color:var(--accent)}
 #sumbox{display:grid;gap:2px}
-.sum.sm{font-size:14px;color:var(--muted)}
+.sum.sm{font-size:13px}
 .sum.dl{color:var(--accent)}
 .rsum .sm{font-family:var(--f-mono);font-size:15px;justify-self:end}
 .tot .reprint{border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;justify-self:center;padding:2px}
@@ -277,7 +277,7 @@ body.cart-open .drawer{transform:none}
 .rcanvas{width:100%;max-width:320px;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);image-rendering:pixelated}
 .rside{padding:18px 20px;display:grid;gap:12px;align-content:start}
 .rside h2{margin:0;font-size:19px}
-.rside label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.rside label{display:grid;gap:4px;font-size:13.5px}
 .rside input{font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--bg);color:var(--ink);font-family:var(--f-mono);min-width:0}
 .rside input:focus{outline:none;border-color:var(--accent)}
 .rside input:disabled{opacity:.6}
@@ -291,6 +291,8 @@ body.cart-open .drawer{transform:none}
 .rsum .warn{grid-column:1/-1;color:#b42318;font-size:13px}
 .rside .acts{display:flex;gap:8px}
 .rside .acts button{flex:1;padding:11px;border-radius:9px;font-weight:700;font-size:15px}
+.rside .acts.icons{justify-content:flex-end}
+.rside .acts .ib{flex:0 0 auto;width:42px;height:38px;padding:0;display:grid;place-items:center;border-radius:9px}
 .rhint{font-size:12.5px;color:var(--muted);margin:0}
 .rdone{border:1.5px solid var(--accent);border-radius:10px;padding:10px 12px;display:grid;gap:8px;font-size:14px}
 .rdone .acts button{padding:8px;font-size:14px}
@@ -455,11 +457,10 @@ body.cart-open .drawer{transform:none}
       <h2>ใบเสร็จ</h2>
       <button class="x" id="rcclose" aria-label="ปิด">✕</button>
       <div class="rask" id="rcask"></div>
-      <label>รับเงินมา (บาท) · ไม่ใส่ก็ได้<input id="rccash" inputmode="decimal" autocomplete="off" placeholder="เช่น 1000"></label>
+      <label>รับเงิน<input id="rccash" inputmode="decimal" autocomplete="off"></label>
       <div class="rsum" id="rcsum" aria-live="polite"></div>
-      <div class="acts"><button class="ghost" id="rcsave">บันทึกรูป</button><button class="primary" id="rcprint">🖨 พิมพ์</button></div>
-      <p class="rhint" id="rchint"></p>
-      <div class="rdone" id="rcdone" hidden><span>พิมพ์เสร็จแล้ว ล้างตะกร้าสำหรับลูกค้าคนถัดไปไหม</span>
+      <div class="acts icons"><button class="ghost ib" id="rcsave" title="บันทึกรูป" aria-label="บันทึกรูป"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><button class="primary ib" id="rcprint" title="พิมพ์" aria-label="พิมพ์"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></div>
+      <div class="rdone" id="rcdone" hidden><span>ล้างตะกร้าสำหรับลูกค้าคนถัดไป?</span>
         <div class="acts"><button class="ghost" id="rckeep">ยังไม่ล้าง</button><button class="primary" id="rcclear">ล้างตะกร้า</button></div></div>
     </div>
   </div>
@@ -869,12 +870,11 @@ function renderCart(){
     <div class="qty"><button data-d="${esc(c)}" aria-label="ลดจำนวน">−</button><input id="q-${esc(c)}" data-q="${esc(c)}" value="${q}" inputmode="numeric" aria-label="จำนวน"><button data-i="${esc(c)}" aria-label="เพิ่มจำนวน">+</button></div>
     <button class="rm" data-r="${esc(c)}">ลบ</button></div>`}).join('');
   const sub=r2(codes.reduce((a,c)=>a+amt(byCode.get(c),cart[c]),0)), ask=codes.filter(c=>!(byCode.get(c).price>0)).length;
-  $('#tot').innerHTML=`<label class="disc"><span>ส่วนลด</span><input id="disc" inputmode="decimal" autocomplete="off" placeholder="บาท เช่น 50 หรือ 5%" value="${esc(discTxt)}"${codes.length?'':' disabled'}></label>
+  $('#tot').innerHTML=`<label class="disc"><span>ส่วนลด</span><input id="disc" inputmode="decimal" autocomplete="off" value="${esc(discTxt)}"${codes.length?'':' disabled'}></label>
    <div id="sumbox"></div>
-   ${ask?`<div class="note">มี ${ask} รายการที่ต้องสอบถามราคา ยังไม่รวมในยอดนี้</div>`:''}
-   <div class="acts"><button class="ghost" id="clr"${codes.length?'':' disabled'}>ล้างตะกร้า</button><button class="ghost" id="copy"${codes.length?'':' disabled'}>คัดลอกรายการ</button></div>
-   <button class="primary wide" id="prt"${codes.length?'':' disabled'}>🧾 ปิดการขาย · พิมพ์ใบเสร็จ</button>
-   ${lastReceipt()?`<button class="reprint" id="rprt">พิมพ์ซ้ำใบล่าสุด (${esc(lastReceipt().d.no)})</button>`:''}`;
+   <div class="acts"><button class="ghost" id="clr"${codes.length?'':' disabled'}>ล้างตะกร้า</button><button class="ghost" id="copy"${codes.length?'':' disabled'}>คัดลอกรายการ</button>${lastReceipt()?`<button class="ghost" id="rprt" title="พิมพ์ซ้ำใบล่าสุด ${esc(lastReceipt().d.no)}">พิมพ์ซ้ำ</button>`:''}</div>
+   <button class="primary wide" id="prt"${codes.length?'':' disabled'}>ปิดการขาย</button>
+`;
   const sums=()=>{ const d=discOf(sub); $('#sumbox').innerHTML=d.amt>0
       ?`<div class="sum sm"><span>รวมเป็นเงิน</span><span>฿${fmt(sub)}</span></div><div class="sum sm dl"><span>ส่วนลด${d.pct?' '+d.pct+'%':''}</span><span>−฿${fmt(d.amt)}</span></div><div class="sum"><span>ยอดสุทธิ</span><b>฿${fmt(r2(sub-d.amt))}</b></div>`
       :`<div class="sum"><span>รวมโดยประมาณ</span><b>฿${fmt(sub)}</b></div>`; return d; };
@@ -918,8 +918,14 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- receipt (ใบเสร็จ): 58mm thermal printer, ESC/POS raster image, sent through the RawBT app on Android ---------- */
 /* Thai is drawn on a canvas and printed as a picture, because these printers have no Thai font. */
-const RC=Object.assign({SHOP_NAME:'',ADDRESS:'',PHONE:'',TAX_ID:'',TITLE:'ใบเสร็จรับเงิน',FOOTER:'ขอบคุณที่อุดหนุน',LOGO:'',PAYMENT_TITLE:'ชำระเงินด้วยการสแกน QR',QR_IMAGE:'',PAYEE_NAME:'',PAYEE_NOTE:'',PAPER_DOTS:384,FONT_SCALE:0.85,CLEAR_CART_AFTER_PRINT:true},CFG.RECEIPT||{});
+const RC=Object.assign({SHOP_NAME:'',ADDRESS:'',PHONE:'',TAX_ID:'',TITLE:'ใบเสร็จรับเงิน',FOOTER:'ขอบคุณที่อุดหนุน',LOGO:'',PAYMENT_TITLE:'ชำระเงินด้วยการสแกน QR',QR_IMAGE:'',PAYEE_NAME:'',PAYEE_NOTE:'',PRINT_VIA:'rawbt',PAPER_DOTS:384,FONT_SCALE:0.85,CLEAR_CART_AFTER_PRINT:true},CFG.RECEIPT||{});
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
+/* PRINT_VIA 'share': the พิมพ์ button opens the phone's share menu with the receipt picture → pick the printer app (e.g. YAEN Receipt).
+   PRINT_VIA 'rawbt': sends ESC/POS straight to the RawBT app (Android only). */
+const CAN_SHARE_FILES=(()=>{ try{ return !!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.png',{type:'image/png'})]})); }catch(e){ return false; } })();
+const VIA=String(RC.PRINT_VIA||'share').toLowerCase()==='rawbt'?'rawbt':'share';
+const canPrint=()=>VIA==='rawbt'?IS_ANDROID:CAN_SHARE_FILES;
+const cvBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
 const GRA=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'grapheme'}):null;
 const pieces=(t,g)=>{ const S=g?GRA:SEG; return S?[...S.segment(t)].map(x=>x.segment):Array.from(t); };
 function wrapText(ctx,text,maxW){ const out=[];
@@ -951,63 +957,89 @@ function receiptData(over){
   return {items,sub,disc:d.amt,pct:d.pct,total:r2(sub-d.amt),ask:items.filter(i=>i.ask).length};
 }
 
-async function drawReceipt(d){ /* d: {items,total,ask,no,when,cash,copy} → 1-bit canvas PAPER_DOTS wide */
-  const W=Math.max(8,Math.floor((+RC.PAPER_DOTS||384)/8)*8), M=6, CW=W-M*2;
-  const FS=Math.min(1.5,Math.max(.6,+RC.FONT_SCALE||1)), FF='"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif', F=(s,b)=>`${b?700:500} ${Math.round(s*FS)}px ${FF}`;
-  try{ await Promise.all([document.fonts.load(F(20,0),'กขค฿0'),document.fonts.load(F(20,1),'กขค฿0')]); await document.fonts.ready; }catch(e){}
+async function drawReceipt(d){ /* d: {items,sub,disc,pct,total,ask,no,when,cash,copy} → 1-bit canvas PAPER_DOTS wide */
+  const W=Math.max(8,Math.floor((+RC.PAPER_DOTS||384)/8)*8), M=8, CW=W-M*2;
+  const FS=Math.min(1.5,Math.max(.6,+RC.FONT_SCALE||1)), FF='"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif';
+  const F=(s,w=500)=>`${w} ${Math.round(s*FS)}px ${FF}`;
+  try{ await Promise.all([500,600,700].map(w=>document.fonts.load(F(20,w),'กขค฿0'))); await document.fonts.ready; }catch(e){}
   const loadImg=src=>src?new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src; }):null;
   const [logo,qr]=await Promise.all([loadImg(RC.LOGO),loadImg(RC.QR_IMAGE)]);
-  const mc=document.createElement('canvas').getContext('2d'), ops=[]; let y=16; /* room for Thai marks above the first line */
-  const lh=s=>Math.round(s*FS*1.5);
-  const text=(t,{s=20,b=0,al='left'}={})=>{ if(t==null||String(t).trim()==='') return; mc.font=F(s,b);
-    for(const ln of wrapText(mc,t,CW)){ ops.push({k:'t',t:ln,s,b,al,y}); y+=lh(s); } };
-  const row=(l,r,{s=20,b=0}={})=>{ mc.font=F(s,b); const rw=mc.measureText(r).width;
-    const ls=wrapText(mc,l,Math.max(40,CW-rw-12)); ops.push({k:'t',t:r,s,b,al:'right',y});
-    ls.forEach(ln=>{ ops.push({k:'t',t:ln,s,b,al:'left',y}); y+=lh(s); }); };
-  const rule=(dash=true)=>{ ops.push({k:'r',y:y+6,dash}); y+=14; };
-  const gap=n=>{ y+=n; };
+  const mc=document.createElement('canvas').getContext('2d'), ops=[]; let y=18; /* room for Thai marks above the first line */
+  const lh=(s,k=1.48)=>Math.round(s*FS*k);
+  /* text block, wrapped; x0/x1 = left/right edges, inv = white on black */
+  const text=(t,{s=20,w=500,al='left',x0=M,x1=W-M,inv=false,k}={})=>{ if(t==null||String(t).trim()==='') return; mc.font=F(s,w);
+    for(const ln of wrapText(mc,t,x1-x0)){ ops.push({k:'t',t:ln,s,w,al,y,x:al==='center'?(x0+x1)/2:al==='right'?x1:x0,inv}); y+=lh(s,k); } };
+  /* label on the left, value on the right; long labels wrap under themselves */
+  const row=(l,r,{s=20,w=500,rw=w,x0=M,x1=W-M,inv=false}={})=>{ mc.font=F(s,rw); const vw=r?mc.measureText(r).width:0; mc.font=F(s,w);
+    ops.push({k:'t',t:r,s,w:rw,al:'right',y,x:x1,inv});
+    wrapText(mc,l,Math.max(40,x1-x0-vw-12)).forEach(ln=>{ ops.push({k:'t',t:ln,s,w,al:'left',y,x:x0,inv}); y+=lh(s); }); };
+  const line=(t=2,dash=false,pad=7)=>{ ops.push({k:'r',y:y+pad,t,dash}); y+=pad*2+t; };
+  const gap=n=>{ y+=Math.round(n*FS); };
+  const band=(fn,padTop=6,padBot=4)=>{ const y0=y, op={k:'b',y:y0,h:0}; ops.push(op); y+=padTop; fn(); y+=padBot; op.h=y-y0; };
 
-  if(logo){ const w=Math.min(CW,logo.naturalWidth), h=Math.round(logo.naturalHeight*w/logo.naturalWidth), hh=Math.min(h,140), ww=Math.round(w*hh/h);
-    ops.push({k:'i',im:logo,x:Math.round((W-ww)/2),y,w:ww,h:hh}); y+=hh+8; }
-  text(RC.SHOP_NAME,{s:30,b:1,al:'center'});
-  text(RC.ADDRESS,{s:18,al:'center'});
-  text(RC.PHONE?'โทร '+RC.PHONE:'',{s:18,al:'center'});
-  text(RC.TAX_ID?'เลขประจำตัวผู้เสียภาษี '+RC.TAX_ID:'',{s:18,al:'center'});
-  gap(4); text(RC.TITLE+(d.copy?' (สำเนา)':''),{s:22,b:1,al:'center'});
-  row('เลขที่ '+d.no,thaiDate(d.when),{s:18});
-  rule();
-  d.items.forEach((it,i)=>{
-    text(`${i+1}. ${it.name}`,{s:20});
-    if(it.ask) row(`   ${qtyTxt(it.q)} ${it.unit}`,'สอบถามราคา',{s:19});
-    else row(`   ${qtyTxt(it.q)} ${it.unit} × ${money(it.each)}`,money(it.total),{s:19});
-    gap(3); });
-  rule();
-  row(`${d.items.length} รายการ`,'',{s:19});
-  if(d.disc>0){ row('รวมเป็นเงิน',money(d.sub),{s:20}); row('ส่วนลด'+(d.pct?` ${d.pct}%`:''),'-'+money(d.disc),{s:20}); }
-  row('รวมทั้งสิ้น','฿'+money(d.total),{s:26,b:1});
-  if(d.cash!=null&&d.cash>0){ row('รับเงิน',money(d.cash),{s:20});
-    if(d.cash>=d.total) row('เงินทอน',money(r2(d.cash-d.total)),{s:22,b:1}); }
-  if(d.ask){ gap(4); text(`* มี ${d.ask} รายการที่ยังไม่มีราคา ยังไม่รวมในยอดนี้`,{s:17}); }
-  rule();
-  if(qr||RC.PAYEE_NAME){ gap(2); text(RC.PAYMENT_TITLE,{s:20,b:1,al:'center'});
-    if(qr){ gap(4); const w=Math.min(CW,280,qr.naturalWidth>=140?280:qr.naturalWidth*2), h=Math.round(qr.naturalHeight*w/qr.naturalWidth);
-      ops.push({k:'i',im:qr,x:Math.round((W-w)/2),y,w,h,qr:true}); y+=h+6; }
-    text(RC.PAYEE_NAME?'ชื่อบัญชี: '+RC.PAYEE_NAME:'',{s:20,b:1,al:'center'});
-    text(RC.PAYEE_NOTE,{s:18,al:'center'});
-    if(d.total>0) text('ยอดที่ต้องชำระ ฿'+money(d.total),{s:20,al:'center'});
-    rule(); }
-  text(RC.FOOTER,{s:20,al:'center'});
+  /* ---- header ---- */
+  if(logo){ const w=Math.min(CW,logo.naturalWidth), h=Math.round(logo.naturalHeight*w/logo.naturalWidth), hh=Math.min(h,130), ww=Math.round(w*hh/h);
+    ops.push({k:'i',im:logo,x:Math.round((W-ww)/2),y,w:ww,h:hh}); y+=hh+10; }
+  text(RC.SHOP_NAME,{s:42,w:700,al:'center',k:1.35});
+  text(RC.ADDRESS,{s:19,al:'center'});
+  text([RC.PHONE?'โทร '+RC.PHONE:'',RC.TAX_ID?'เลขผู้เสียภาษี '+RC.TAX_ID:''].filter(Boolean).join('  ·  '),{s:19,al:'center'});
   gap(10);
+  band(()=>text(RC.TITLE+(d.copy?'  (สำเนา)':''),{s:23,w:700,al:'center',inv:true,k:1.4}),5,3);
+  gap(8);
+  row('เลขที่','#'+d.no,{s:19,rw:600});
+  row('วันที่',thaiDate(d.when).replace(' ','  เวลา ')+' น.',{s:19});
+  line(2,false,6);
+
+  /* ---- items ---- */
+  row('รายการ','จำนวนเงิน',{s:17,w:700});
+  line(1,false,4);
+  d.items.forEach((it,i)=>{
+    if(i) line(1,true,5);
+    text(it.name,{s:21,w:600});
+    const code=it.code?`${it.code}  ·  `:'';
+    if(it.ask) row(`${code}${qtyTxt(it.q)} ${it.unit}`,'สอบถามราคา',{s:19});
+    else row(`${code}${qtyTxt(it.q)} ${it.unit} × ${money(it.each)}`,money(it.total),{s:19,rw:600}); });
+  line(2,false,7);
+
+  /* ---- totals ---- */
+  row(`รวม ${d.items.length} รายการ`,money(d.sub!=null?d.sub:d.total),{s:20});
+  if(d.disc>0) row('ส่วนลด'+(d.pct?` ${d.pct}%`:''),'−'+money(d.disc),{s:20,rw:600});
+  gap(6);
+  band(()=>row('ยอดสุทธิ','฿'+money(d.total),{s:32,w:700,inv:true,x0:M+8,x1:W-M-8}),7,3);
+  gap(6);
+  if(d.cash!=null&&d.cash>0){ row('รับเงิน',money(d.cash),{s:20});
+    if(d.cash>=d.total) row('เงินทอน',money(r2(d.cash-d.total)),{s:22,w:700}); }
+  if(d.ask){ gap(4); text(`* มี ${d.ask} รายการที่ยังไม่มีราคา ยังไม่รวมในยอดนี้`,{s:17}); }
+
+  /* ---- payment ---- */
+  if(qr||RC.PAYEE_NAME){
+    gap(12); const y0=y, box={k:'f',y:y0,h:0}; ops.push(box); y+=Math.round(12*FS)+4;
+    text(RC.PAYMENT_TITLE,{s:21,w:700,al:'center'});
+    if(qr){ gap(4); const nw=qr.naturalWidth, w=nw>=120&&nw<=CW-24?nw:Math.min(CW-40,240), h=Math.round(qr.naturalHeight*w/nw);
+      ops.push({k:'i',im:qr,x:Math.round((W-w)/2),y,w,h,sharp:true}); y+=h+8; }
+    text(RC.PAYEE_NAME,{s:22,w:700,al:'center'});
+    text(RC.PAYEE_NOTE,{s:18,al:'center'});
+    if(d.total>0) text('ยอดชำระ ฿'+money(d.total),{s:20,w:600,al:'center'});
+    y+=Math.round(8*FS)+4; box.h=y-y0; }
+
+  /* ---- footer ---- */
+  gap(14);
+  text(RC.FOOTER,{s:23,w:700,al:'center'});
+  ops.push({k:'d',y:y+Math.round(6*FS)}); y+=Math.round(6*FS)+16;
 
   const cv=document.createElement('canvas'); cv.width=W; cv.height=Math.ceil(y);
-  const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,W,cv.height); c.fillStyle='#000'; c.strokeStyle='#000'; c.textBaseline='top';
+  const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,W,cv.height); c.strokeStyle='#000'; c.textBaseline='top';
+  const rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
   for(const o of ops){
-    if(o.k==='t'){ c.font=F(o.s,o.b); c.textAlign=o.al; c.fillText(o.t,o.al==='center'?W/2:o.al==='right'?W-M:M,o.y); }
-    else if(o.k==='r'){ c.lineWidth=2; c.setLineDash(o.dash?[6,4]:[]); c.beginPath(); c.moveTo(M,o.y); c.lineTo(W-M,o.y); c.stroke(); c.setLineDash([]); }
-    else if(o.k==='i'){ c.drawImage(o.im,o.x,o.y,o.w,o.h); } }
+    if(o.k==='t'){ if(!o.t) continue; c.font=F(o.s,o.w); c.textAlign=o.al; c.fillStyle=o.inv?'#fff':'#000'; c.fillText(o.t,o.x,o.y); }
+    else if(o.k==='b'){ c.fillStyle='#000'; rr(M,o.y,CW,o.h,8); c.fill(); }
+    else if(o.k==='f'){ c.lineWidth=2; c.setLineDash([]); rr(M+1,o.y,CW-2,o.h,12); c.stroke(); }
+    else if(o.k==='r'){ c.lineWidth=o.t; c.setLineDash(o.dash?[2,4]:[]); c.beginPath(); c.moveTo(M,o.y+o.t/2); c.lineTo(W-M,o.y+o.t/2); c.stroke(); c.setLineDash([]); }
+    else if(o.k==='d'){ c.fillStyle='#000'; [-24,0,24].forEach(dx=>{ c.beginPath(); c.arc(W/2+dx,o.y,2.5,0,7); c.fill(); }); }
+    else if(o.k==='i'){ c.imageSmoothingEnabled=!o.sharp; c.drawImage(o.im,o.x,o.y,o.w,o.h); } }
   /* to pure black & white so the preview looks exactly like the paper */
   const img=c.getImageData(0,0,W,cv.height), px=img.data;
-  for(let i=0;i<px.length;i+=4){ const a=px[i+3]/255, l=(.299*px[i]+.587*px[i+1]+.114*px[i+2])*a+255*(1-a), v=l<170?0:255; px[i]=px[i+1]=px[i+2]=v; px[i+3]=255; }
+  for(let i=0;i<px.length;i+=4){ const a=px[i+3]/255, l=(.299*px[i]+.587*px[i+1]+.114*px[i+2])*a+255*(1-a), v=l<165?0:255; px[i]=px[i+1]=px[i+2]=v; px[i+3]=255; }
   c.putImageData(img,0,0);
   return cv;
 }
@@ -1038,8 +1070,7 @@ function openReceipt(mode){
   else { const t=new Date(); RS={mode,no:peekBillNo(t),when:t,over:{},sent:false}; $('#rccash').value=''; }
   $('#rccash').disabled=mode==='reprint'; delete $('#rcask').dataset.keys;
   $('#rcdone').hidden=true; $('#rc').hidden=false; openCart(false);
-  $('#rcprint').hidden=!IS_ANDROID;
-  $('#rchint').innerHTML=IS_ANDROID?'กด <b>พิมพ์</b> แล้วแอป RawBT จะส่งไปเครื่องพิมพ์':'การพิมพ์ใช้ได้บนมือถือ <b>Android</b> ที่ติดตั้งแอป RawBT · บนเครื่องนี้กด <b>บันทึกรูป</b> แล้วส่งให้ลูกค้าทาง LINE ได้';
+  $('#rcprint').hidden=!canPrint();
   refreshReceipt(); $('#rcclose').focus();
 }
 function closeReceipt(){ $('#rc').hidden=true; RS=null; }
@@ -1056,7 +1087,7 @@ async function refreshReceipt(){
   if(!askItems.length){ box.innerHTML=''; delete box.dataset.keys; }
   else if(!box.dataset.keys||box.dataset.keys!==askItems.map(i=>i.key).join('|')){
     box.dataset.keys=askItems.map(i=>i.key).join('|');
-    box.innerHTML='<b>ใส่ราคาสินค้าที่ "สอบถามราคา"</b>'+askItems.map(i=>`<label><span>${esc(cut(i.name,42))} <small>× ${qtyTxt(i.q)} ${esc(i.unit)}</small></span><input data-over="${esc(i.key)}" inputmode="decimal" placeholder="ราคา/${esc(i.unit||'หน่วย')}" value="${RS.over[i.key]||''}"></label>`).join(''); }
+    box.innerHTML='<b>ราคาสินค้า (สอบถามราคา)</b>'+askItems.map(i=>`<label><span>${esc(cut(i.name,42))} × ${qtyTxt(i.q)} ${esc(i.unit)}</span><input data-over="${esc(i.key)}" inputmode="decimal" aria-label="ราคาต่อ${esc(i.unit||'หน่วย')}" value="${RS.over[i.key]||''}"></label>`).join(''); }
   $('#rcsum').innerHTML=(d.disc>0?`<span>รวมเป็นเงิน</span><span class="sm">฿${money(d.sub)}</span><span>ส่วนลด${d.pct?' '+d.pct+'%':''}</span><span class="sm">−฿${money(d.disc)}</span>`:'')+`<span>รวมทั้งสิ้น</span><b>฿${money(d.total)}</b>`+
     (d.cash!=null?(d.cash>=d.total?`<span>เงินทอน</span><b class="chg">฿${money(r2(d.cash-d.total))}</b>`:`<span class="warn">รับเงินยังไม่พอ ขาดอีก ฿${money(r2(d.total-d.cash))}</span>`):'')+
     (d.ask?`<span class="warn">ยังมี ${d.ask} รายการไม่มีราคา จะไม่รวมในยอด</span>`:'');
@@ -1074,8 +1105,12 @@ $('#rc').addEventListener('input',e=>{ if(!RS) return;
   else if(e.target.id!=='rccash') return;
   clearTimeout(rcDeb); rcDeb=setTimeout(refreshReceipt,250); });
 $('#rcprint').onclick=async()=>{ if(!RS) return; clearTimeout(rcDeb); await refreshReceipt(); if(!RS||!RS.cv) return;
-  commitReceipt(); sendToRawBT(escposBytes(RS.cv));
-  toast('ส่งไปเครื่องพิมพ์แล้ว · ถ้าไม่มีอะไรเกิดขึ้น ให้ติดตั้งแอป RawBT');
+  const st=RS, no=st.mode==='new'?st.no:st.d.no;
+  if(VIA==='rawbt'){ commitReceipt(); sendToRawBT(escposBytes(st.cv)); toast('ส่งไปเครื่องพิมพ์แล้ว'); }
+  else { const file=new File([await cvBlob(st.cv)],`ใบเสร็จ-${no}.png`,{type:'image/png'});
+    try{ await navigator.share({files:[file],title:'ใบเสร็จ '+no}); }
+    catch(e){ if(e&&e.name==='AbortError') return; toast('แชร์ไม่สำเร็จ ลองกด บันทึกรูป แทน'); return; }
+    if(RS!==st) return; commitReceipt(); }
   if(RS.mode==='new'&&RC.CLEAR_CART_AFTER_PRINT) $('#rcdone').hidden=false; };
 $('#rcsave').onclick=async()=>{ if(!RS) return; clearTimeout(rcDeb); await refreshReceipt(); if(!RS||!RS.cv) return;
   const no=RS.mode==='new'?RS.no:RS.d.no; commitReceipt();
