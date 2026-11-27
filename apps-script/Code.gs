@@ -81,10 +81,12 @@ function buildData_() {
       Math.round(num(r['PRICE_3']) * 100) / 100,
       s(r['UNIT_TYPE']),
       s(r['กลุ่ม']),
-      Math.max(0, num(r['QTY2_RATE']))
+      Math.max(0, num(r['QTY2_RATE'])),
+      // display_name: the customer-friendly name. Sent only when it differs from NAME, to keep the data small.
+      (s(r['display_name']) && s(r['display_name']) !== s(r['NAME'])) ? s(r['display_name']) : ''
     ]);
 
-  return { v: 1, updated: new Date().toISOString(), groups: groups, products: products };
+  return { v: 2, updated: new Date().toISOString(), groups: groups, products: products };
 }
 
 /** Run this after editing the sheet to show changes immediately. */

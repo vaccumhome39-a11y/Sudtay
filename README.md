@@ -65,10 +65,38 @@ The app now shows **ข้อมูล ณ …** (data as of …) in the top bar
 - **Hide a product:** set its `status` to `hide`.
 - **Wood prices:** when `QTY2_RATE` is above 0, price = `QTY2_RATE × quantity × PRICE_3`.
 
+## พิมพ์ใบเสร็จ / Printing receipts
+
+The cart has a **🧾 ปิดการขาย · พิมพ์ใบเสร็จ** button. It shows a preview of the receipt and prints it on a 58mm Bluetooth thermal printer (e.g. MP58-09). Printing works from an **Android phone or tablet using Chrome**, through the free **RawBT** app.
+
+**One-time setup on the Android phone**
+1. Turn on the printer → phone **Settings → Bluetooth** → pick the printer (often `MP58`, `MTP-II`, `RPP02N` or `Printer001`) → PIN `0000` or `1234`.
+2. Install **RawBT** from the Play Store. Open it → **Settings → Connection: Bluetooth** → choose the printer. Set **paper width 58mm** and driver **ESC/POS**. Tap **Test print**.
+3. On GitHub, edit `config.js` → `RECEIPT`: shop name, address, phone, tax ID, footer. Commit.
+4. Open the app in Chrome, add items, tap **พิมพ์ใบเสร็จ → 🖨 พิมพ์**. The first time, Android asks which app to open: choose **RawBT** → **Always**.
+
+**How it works**
+- Thai text is drawn as a picture (384 dots wide), because the printer has no Thai font.
+- Bill numbers look like `691127-001` (Buddhist year, month, day, running number) and restart every day. They are counted on each phone separately.
+- Items marked **สอบถามราคา** can be given a price in the receipt window. That price is used for this receipt only.
+- **ส่วนลด** in the cart: type baht (`50`) or percent (`5%`). It shows on the receipt as รวมเป็นเงิน / ส่วนลด / รวมทั้งสิ้น, and is cleared with the cart.
+- **QR at the bottom of the bill:** upload your payment QR picture as `assets/qr.png` and fill in `PAYEE_NAME` (and `PAYEE_NOTE` if you like) in `config.js`. The bill then shows the QR, the payee name and the amount to pay.
+- **รับเงินมา** is optional; when filled in, the receipt shows the change (เงินทอน).
+- **พิมพ์ซ้ำใบล่าสุด** in the cart prints the last receipt again, marked *(สำเนา)*.
+- On iPhone or a computer the **พิมพ์** button is hidden; use **บันทึกรูป** to save the receipt as a picture and send it to the customer (e.g. on LINE).
+
+**If nothing prints:** check RawBT is installed and its own test print works; turn the printer off and on; make sure no other phone is connected to the printer.
+
+## display_name
+
+The `สินค้า` sheet has a `display_name` column with a clearer name for customers (e.g. `ไม้เต็ง1.5x20x12.00ม.` → `ไม้เต็ง หนา 1 1/2 นิ้ว x กว้าง 20 นิ้ว x ยาว 12 ม.`). The app shows `display_name` everywhere, including on receipts, and falls back to `NAME` when it's empty. Search finds a product by **either** name. The product window also shows the original name as *ชื่อในระบบ*.
+
+After adding the column to your Google Sheet, paste the new `apps-script/Code.gs` into Apps Script and deploy a **new version** (Deploy → Manage deployments → ✏️ → Version: New version), then run **clearCache**.
+
 ## What's private and what's public
 
 - **Private:** your Google Sheet, its link and ID (stored only in Apps Script properties), and every column the app doesn't use (PRICE_1, PRICE_2, PRICE_4, stock, sales dates, hidden products).
-- **Public:** the product data the app shows (CODE, NAME, PRICE_3, QTY2_RATE, unit, groups and their descriptions). A customer's browser has to receive this to display it.
+- **Public:** the product data the app shows (CODE, NAME, display_name, PRICE_3, QTY2_RATE, unit, groups and their descriptions). A customer's browser has to receive this to display it.
 - **`data.json` is public too,** because it's in the repository. It contains the same public columns only. Once the live data works, you can replace it with a newer copy, or delete it (then the app shows an error message if the Apps Script is ever down).
 
 ## Adding product photos

@@ -8,5 +8,24 @@ window.APP_CONFIG = {
   FALLBACK_URL: "data.json",
 
   // How long a customer's browser reuses downloaded data before asking again.
-  CACHE_MINUTES: 5
+  CACHE_MINUTES: 5,
+
+  // ใบเสร็จ (receipt) for the 58mm Bluetooth printer. Leave a line "" to leave it off the receipt.
+  RECEIPT: {
+    SHOP_NAME: "กิตติค้าไม้",
+    ADDRESS: "",                          // e.g. "123 ม.4 ต.ในเมือง อ.เมือง จ.ขอนแก่น"
+    PHONE: "",                            // e.g. "08x-xxx-xxxx"
+    TAX_ID: "",                           // เลขประจำตัวผู้เสียภาษี (optional)
+    TITLE: "ใบเสร็จรับเงิน",
+    FOOTER: "กิตติค้าไม้ ขอบคุณครับ",
+    LOGO: "",                             // e.g. "assets/shop-logo.png" — black on white prints best
+    // ท้ายบิล: QR สำหรับโอนเงิน + ชื่อผู้รับ. Upload the QR picture to the assets folder with this name.
+    PAYMENT_TITLE: "ชำระเงินด้วยการสแกน QR",
+    QR_IMAGE: "assets/qr.png",            // "" = no QR
+    PAYEE_NAME: "",                       // ← ชื่อบัญชีผู้รับเงิน
+    PAYEE_NOTE: "",                       // e.g. "พร้อมเพย์ 08x-xxx-xxxx" or "ธนาคาร... เลขที่บัญชี ..."
+    FONT_SCALE: 0.75,                     // text size on the bill: 1 = large, 0.85 = medium, 0.75 = small
+    PAPER_DOTS: 384,                      // 58mm paper = 384 dots. Use 576 for 80mm paper
+    CLEAR_CART_AFTER_PRINT: true          // ask to empty the cart after printing
+  }
 };
